@@ -36,7 +36,10 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border-radius:999px;background:rgba(0,0,0,.18);font-size:15px;cursor:pointer}
 .opt input{width:22px;height:22px;margin:0;accent-color:var(--accent);cursor:pointer}
 .opt:focus-within{outline:3px solid var(--accent);outline-offset:2px}
-.row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#settings{width:min(92vw,360px);padding:20px;border:2px solid rgba(246,236,223,.2);border-radius:18px;background:var(--bg2);color:var(--ink);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#settings::backdrop{background:rgba(20,12,24,.6)}
+#settings h2{margin:0 0 14px;font-size:24px;line-height:1.1;font-weight:900}
+#settings .btn{display:block;margin:16px auto 0}
 #rot[hidden]{display:none}
 #board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:10px;border-radius:14px;background:linear-gradient(160deg,var(--wood2),var(--wood));box-shadow:0 0 0 3px #3b2419,0 20px 40px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.12);aspect-ratio:1}
 .cell{position:relative;padding:0;border:0;border-radius:6px;background:var(--mat);background-image:repeating-linear-gradient(90deg,rgba(120,90,30,.10) 0 2px,transparent 2px 6px);aspect-ratio:1;cursor:pointer;transition:background-color .12s}
@@ -76,8 +79,8 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media(max-height:700px){h1 small{display:none}}
 /* landscape phones: controls on the left, board on the right */
 @media(orientation:landscape) and (max-height:560px){
-  main{max-width:900px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h b" "s b" "r b" "t b" "f b";align-content:center;align-items:center;justify-items:center;gap:6px 20px;padding:8px 16px;min-height:100vh;min-height:100svh}
-  header{grid-area:h}.stats{grid-area:s}.row{grid-area:r;justify-content:center}.wrap{grid-area:b;width:calc(100vh - 20px);width:calc(100svh - 20px);min-width:0}.tray{grid-area:t}.found{grid-area:f}
+  main{max-width:900px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h b" "s b" "t b" "f b";align-content:center;align-items:center;justify-items:center;gap:6px 20px;padding:8px 16px;min-height:100vh;min-height:100svh}
+  header{grid-area:h}.stats{grid-area:s}.wrap{grid-area:b;width:calc(100vh - 20px);width:calc(100svh - 20px);min-width:0}.tray{grid-area:t}.found{grid-area:f}
   h1{font-size:28px}h1 small{display:none}.stats b{font-size:18px}.stats div{padding:3px}.moon{width:150px;height:150px;top:-70px;right:-50px}.hint{display:none}
 }
 @media(prefers-reduced-motion:reduce){.petal{display:none}.cell.pop svg,.cell.land svg{animation:none}#pair.back{transition:none}}
@@ -91,6 +94,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
     <h1>Cat garden<small>Zen mode: no goal, just keep the garden open</small></h1>
     <div class="tools">
       <button class="ib" id="mute" aria-label="Mute sounds" title="Sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+      <button class="ib" id="cog" aria-label="Settings" aria-haspopup="dialog" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       <button class="ib" id="restart" aria-label="Start a new garden" title="New garden"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
     </div>
   </header>
@@ -100,9 +104,6 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
     <div><b id="sTime">0:00</b><span>time</span></div>
     <div class="best"><b id="sBest">0</b><span>best pairs</span></div>
   </section>
-  <div class="row">
-    <label class="opt"><input type="checkbox" id="rotOn"> Allow pair rotate</label>
-  </div>
   <div class="wrap">
     <div class="toast" id="toast"></div>
     <div id="board" role="grid" aria-label="Garden board, 6 by 6"></div>
@@ -120,6 +121,11 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
     <p class="hint" id="hint">Drag the pair onto the mat, or tap where its first cat should go. Line up 3 of a kind to clear them.</p>
   </div>
   <div class="found" id="found"></div>
+  <dialog id="settings" aria-labelledby="setTitle">
+    <h2 id="setTitle">Settings</h2>
+    <label class="opt"><input type="checkbox" id="rotOn"> Allow pair rotation</label>
+    <button class="btn" id="setDone">Done</button>
+  </dialog>
   <p class="sr" id="live" aria-live="assertive"></p>
 </main>
 
@@ -398,6 +404,10 @@ $('mute').addEventListener('click', ()=>{ audio(); setMute(!muted); });
 
 function restart(){ S = fresh(); newPair(); focusI = 0; render(); }
 $('restart').addEventListener('click', ()=>{ audio(); restart(); });
+const setEl = $('settings');
+$('cog').addEventListener('click', ()=>{ audio(); setEl.showModal(); });
+$('setDone').addEventListener('click', ()=> setEl.close());
+setEl.addEventListener('click', e=>{ if (e.target !== setEl) return; const r = setEl.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) setEl.close(); });
 $('again').addEventListener('click', ()=>{ audio(); restart(); });
 
 /* drifting petals */
