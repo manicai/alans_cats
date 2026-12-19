@@ -242,9 +242,10 @@ function genPair(){
   S.need = false;
   return [a,b];
 }
+/* a newly unlocked cat jumps the queue: it comes in the very next pair, and the previewed pair follows it */
 function newPair(){
-  S.pair = S.next || genPair();
-  S.next = genPair();
+  if (S.need){ S.pair = genPair(); S.next = S.next || genPair(); }
+  else { S.pair = S.next || genPair(); S.next = genPair(); }
   const h = hSpace(), v = vSpace();
   S.v = !h ? true : !v ? false : Math.random() < .5;
 }
