@@ -11,7 +11,7 @@ const CAT_TYPES_DEFAULT = 10;
 
 const PREFIX = 'catgarden.';
 /* storage key for each preference: these names are already in players' browsers */
-const KEYS = { best: 'best', muted: 'muted', rotate: 'rotate', showNext: 'next', catTypes: 'max' };
+const KEYS = { best: 'best', muted: 'muted', rotate: 'rotate', showNext: 'next', showTimer: 'timer', catTypes: 'max' };
 
 function read(key) {
   try { return localStorage.getItem(PREFIX + key); } catch { return null; }
@@ -28,6 +28,7 @@ export const prefs = {
   muted: read(KEYS.muted) === '1',
   rotate: read(KEYS.rotate) === '1',
   showNext: read(KEYS.showNext) === '1',
+  showTimer: read(KEYS.showTimer) === '1',
   catTypes: clampCatTypes(Number(read(KEYS.catTypes))),
 };
 

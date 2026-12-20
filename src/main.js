@@ -15,7 +15,7 @@ const MAX_TICK_S = 2;
 /** @type {import('./game.js').Game} */
 let game;
 
-const draw = (placement) => render(game, { best: prefs.best, focusIndex: input.focusIndex, placement });
+const draw = (placement) => render(game, { best: prefs.best, showTimer: prefs.showTimer, focusIndex: input.focusIndex, placement });
 
 function restart() {
   game = newGame(prefs.catTypes);
@@ -62,6 +62,8 @@ setupSettings({
   gardenCatTypes: () => game.catTypes,
   /* a change applies at once only if no pair has been placed yet */
   catTypesChanged: () => { if (!game.started) restart(); },
+  /* redraw so an open game-over summary gains or loses its time */
+  timerChanged: () => draw(),
 });
 
 els.rotateButton.addEventListener('click', () => { unlockAudio(); tryRotate(); });

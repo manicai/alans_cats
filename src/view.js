@@ -15,15 +15,16 @@ const catLabel = (cat) => (cat >= 0 ? `${CATS[cat].name} cat` : 'empty');
  * @param {import('./game.js').Game} game
  * @param {object} view
  * @param {number} view.best        best score to show
+ * @param {boolean} view.showTimer  whether the time is shown
  * @param {number} view.focusIndex  the board square that takes keyboard focus
  * @param {import('./game.js').Placement} [view.placement]  the move just made, to animate
  */
-export function render(game, { best, focusIndex, placement }) {
+export function render(game, { best, showTimer, focusIndex, placement }) {
   renderBoard(game, focusIndex, placement);
   renderPair(game);
   renderStats(game, best);
   renderCatsMet(game);
-  renderGameOver(game, best);
+  renderGameOver(game, best, showTimer);
 }
 
 function renderBoard(game, focusIndex, { landed = [], popped = [] } = {}) {
@@ -85,12 +86,12 @@ function renderCatsMet({ newest, catTypes }) {
   els.catsMet.innerHTML = `<span>Cats met ${newest + 1} of ${catTypes}</span>${faces.join('')}`;
 }
 
-function renderGameOver(game, best) {
+function renderGameOver(game, best, showTimer) {
   els.gameOver.hidden = !game.over;
   if (!game.over) return;
   const newBest = game.placed >= best && game.placed > 0;
   els.overPlaced.textContent = game.placed;
-  els.overSummary.textContent = `pairs in ${formatTime(game.seconds)}, clearing ${game.cleared} cats${newBest ? '. A new best!' : `. Best: ${best}`}`;
+  els.overSummary.textContent = `pairs${showTimer ? ` in ${formatTime(game.seconds)}` : ''}, clearing ${game.cleared} cats${newBest ? '. A new best!' : `. Best: ${best}`}`;
   announce(`The garden is full. You placed ${game.placed} pairs.`);
   setTimeout(() => els.playAgain.focus(), 50);
 }

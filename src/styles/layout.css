@@ -39,7 +39,9 @@ h1 small {
 .stats {
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* one equal column per visible stat (the time can be hidden) */
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 6px;
   text-align: center;
 }

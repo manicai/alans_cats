@@ -28,6 +28,12 @@ export function applyShowNext(on) {
   els.nextPair.hidden = !on;
 }
 
+export function applyShowTimer(on) {
+  setPref('showTimer', on);
+  els.settingTimer.checked = on;
+  els.statTimeBox.hidden = !on;
+}
+
 export function applyCatTypes(n) {
   setPref('catTypes', n);
   els.settingCatTypes.value = prefs.catTypes;
@@ -39,6 +45,7 @@ export function applyAllPrefs() {
   applyMuted(prefs.muted);
   applyRotate(prefs.rotate);
   applyShowNext(prefs.showNext);
+  applyShowTimer(prefs.showTimer);
   applyCatTypes(prefs.catTypes);
 }
 
@@ -46,8 +53,9 @@ export function applyAllPrefs() {
  * @param {object} hooks
  * @param {() => number} hooks.gardenCatTypes  how many cat types the current garden has
  * @param {() => void} hooks.catTypesChanged   called after the player moves the cat types slider
+ * @param {() => void} hooks.timerChanged      called after the player turns the timer on or off
  */
-export function setupSettings({ gardenCatTypes, catTypesChanged }) {
+export function setupSettings({ gardenCatTypes, catTypesChanged, timerChanged }) {
   els.settingCatTypes.min = CAT_TYPES_MIN;
   els.settingCatTypes.max = CAT_TYPES_MAX;
 
@@ -72,6 +80,7 @@ export function setupSettings({ gardenCatTypes, catTypesChanged }) {
 
   els.settingRotate.addEventListener('change', (e) => { unlockAudio(); applyRotate(e.target.checked); });
   els.settingNext.addEventListener('change', (e) => { unlockAudio(); applyShowNext(e.target.checked); });
+  els.settingTimer.addEventListener('change', (e) => { unlockAudio(); applyShowTimer(e.target.checked); timerChanged(); });
   els.settingCatTypes.addEventListener('input', (e) => {
     applyCatTypes(Number(e.target.value));
     catTypesChanged();

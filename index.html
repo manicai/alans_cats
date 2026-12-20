@@ -35,7 +35,7 @@
     <section class="stats" aria-live="polite">
       <div><b id="stat-placed">0</b><span>pairs placed</span></div>
       <div><b id="stat-cleared">0</b><span>cats cleared</span></div>
-      <div><b id="stat-time">0:00</b><span>time</span></div>
+      <div id="stat-time-box" hidden><b id="stat-time">0:00</b><span>time</span></div>
       <div class="best"><b id="stat-best">0</b><span>best pairs</span></div>
     </section>
 
@@ -66,6 +66,7 @@
       <h2 id="settings-title">Settings</h2>
       <label class="option"><input type="checkbox" id="setting-rotate"> Allow pair rotation</label>
       <label class="option"><input type="checkbox" id="setting-next"> Show the next pair</label>
+      <label class="option"><input type="checkbox" id="setting-timer"> Show the timer</label>
       <label class="option range"><span>Cat types</span><output id="cat-types-value" for="setting-cat-types">10</output><input type="range" id="setting-cat-types" min="5" max="15" step="1" value="10"></label>
       <p class="note" id="cat-types-note" hidden>The new number of cat types applies to your next garden.</p>
       <button class="btn" id="settings-done">Done</button>

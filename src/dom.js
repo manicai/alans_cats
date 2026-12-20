@@ -10,6 +10,7 @@ export const els = {
 
   statPlaced: byId('stat-placed'),
   statCleared: byId('stat-cleared'),
+  statTimeBox: byId('stat-time-box'),
   statTime: byId('stat-time'),
   statBest: byId('stat-best'),
 
@@ -29,6 +30,7 @@ export const els = {
   settings: byId('settings'),
   settingRotate: byId('setting-rotate'),
   settingNext: byId('setting-next'),
+  settingTimer: byId('setting-timer'),
   settingCatTypes: byId('setting-cat-types'),
   catTypesValue: byId('cat-types-value'),
   catTypesNote: byId('cat-types-note'),
