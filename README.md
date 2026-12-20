@@ -15,6 +15,8 @@ npm run preview  # serves the built dist/ folder
 
 `dist/index.html` is self-contained (scripts, styles and pictures inlined), so it can be opened directly or uploaded anywhere as a single page.
 
+Every push to `main` is built and published to https://manicai.github.io/alans_cats/ by `.github/workflows/deploy.yml`. Pull requests are built but not published.
+
 ## Layout
 
 ```
