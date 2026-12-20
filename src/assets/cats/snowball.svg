@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Snowball -->
+  <path d="M16 46 L20 8 L44 26 Q50 25 56 26 L80 8 L84 46 Q90 90 50 90 Q10 90 16 46 Z" fill="#ffffff" stroke="rgba(40,20,20,.55)" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M23 15 L25 36 L38 27 Z M77 15 L75 36 L62 27 Z" fill="#f6b6c4"/>
+  <ellipse cx="50" cy="30" rx="10" ry="4" fill="#eef0f6"/>
+  <ellipse cx="36" cy="55" rx="7" ry="8" fill="#5aa8e8"/>
+  <ellipse cx="64" cy="55" rx="7" ry="8" fill="#f0c040"/>
+  <ellipse cx="36" cy="55" rx="2.4" ry="6.5" fill="#1a1418"/>
+  <ellipse cx="64" cy="55" rx="2.4" ry="6.5" fill="#1a1418"/>
+  <circle cx="38" cy="52" r="1.6" fill="#fff"/>
+  <circle cx="66" cy="52" r="1.6" fill="#fff"/>
+  <path d="M46 66 L54 66 L50 71 Z" fill="#e57a8c"/>
+  <path d="M50 71 Q46 77 41 75 M50 71 Q54 77 59 75" fill="none" stroke="#3a2a2a" stroke-width="2" stroke-linecap="round"/>
+  <path d="M30 68 L8 64 M30 72 L9 75 M70 68 L92 64 M70 72 L91 75" stroke="#5a4a48" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>
+</svg>

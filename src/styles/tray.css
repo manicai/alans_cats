@@ -1,0 +1,65 @@
+/* --cs is the board's cell size, kept up to date from script */
+.tray {
+  width: 100%;
+  height: calc(var(--cs, 60px) * 2 + 20px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.pair {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border: 2px dashed rgba(255, 155, 176, .55);
+  border-radius: 12px;
+  background: var(--well);
+  cursor: grab;
+  touch-action: none;
+}
+
+.pair.vertical { flex-direction: column; }
+.pair.dragging { cursor: grabbing; background: rgba(0, 0, 0, .1); border-color: transparent; }
+.pair.returning { transition: transform .2s ease; }
+
+.piece {
+  position: relative;
+  width: var(--cs, 60px);
+  height: var(--cs, 60px);
+  border-radius: 8px;
+  background: var(--tile);
+}
+
+.next-pair {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 13px;
+  color: var(--dim);
+}
+
+.next-pair[hidden] { display: none; }
+.next-pair div { display: flex; gap: 3px; padding: 4px; border-radius: 10px; background: var(--well); }
+
+.next-pair i {
+  position: relative;
+  width: calc(var(--cs, 60px) * .5);
+  height: calc(var(--cs, 60px) * .5);
+  border-radius: 6px;
+  background: rgba(232, 217, 168, .75);
+}
+
+.next-pair i svg { position: absolute; inset: 6%; width: 88%; height: 88%; }
+
+.pair.gone,
+.next-pair.gone { visibility: hidden; }
+
+.hint { max-width: 13em; font-size: 14px; color: var(--dim); text-align: left; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pair.returning { transition: none; }
+}

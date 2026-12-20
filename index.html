@@ -1,479 +1,77 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cat garden</title>
-<meta name="claude:search" content="A calm, endless cat-matching puzzle. Drag pairs of cats onto a 6 by 6 tatami board and line up three or more of the same cat in a row or column to clear them; new cat breeds appear as you match. Up to fifteen cat breeds (you choose how many), pairs can optionally be rotated, and an optional preview shows the next pair. There is no target, just see how long you can keep the board from filling up. A zen, match-three style drag-and-drop game set in a moonlit garden.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark;--bg:#2a1f2e;--bg2:#3a2a3f;--ink:#f6ecdf;--dim:#c9b6c4;--accent:#ff9bb0;--wood:#5b3a2b;--wood2:#7a4f39;--mat:#e8d9a8;--mat2:#dccb94;--hi:#ffd3dc}
-:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;background:radial-gradient(circle at 80% 12%,#4a3550 0,transparent 45%),linear-gradient(180deg,var(--bg2),var(--bg) 60%);color:var(--ink);font:16px/1.5 "Zen Maru Gothic",ui-rounded,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;touch-action:manipulation}
-.moon{position:fixed;top:-60px;right:-40px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff6e6,#f3dfc0 60%,#e6c9a3);box-shadow:0 0 80px 30px rgba(255,230,200,.18);opacity:.9;pointer-events:none;z-index:0}
-.petal{position:fixed;top:-20px;width:12px;height:9px;border-radius:60% 0 60% 0;background:var(--accent);opacity:.55;pointer-events:none;z-index:0;animation:fall linear infinite}
-@keyframes fall{to{transform:translate(-120px,110vh) rotate(540deg)}}
-main{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:14px 16px 24px;display:flex;flex-direction:column;align-items:center;gap:12px}
-header{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px}
-h1{margin:0;font-size:clamp(30px,7vw,44px);line-height:1.05;font-weight:900;letter-spacing:-.01em}
-h1 small{display:block;font-size:15px;font-weight:500;color:var(--dim);letter-spacing:0}
-.tools{display:flex;gap:8px}
-button{font:inherit;color:inherit}
-.ib{width:44px;height:44px;border-radius:50%;border:2px solid rgba(246,236,223,.25);background:rgba(36,26,40,.75);display:grid;place-items:center;cursor:pointer}
-.ib:hover{border-color:var(--accent)}
-.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.stats{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
-.stats div{padding:6px 4px;border-radius:12px;background:rgba(36,26,40,.78)}
-.stats b{display:block;font-size:clamp(20px,5vw,28px);line-height:1.1;font-weight:900;font-variant-numeric:tabular-nums}
-.stats span{font-size:13px;color:var(--dim)}
-.stats .best b{color:var(--accent)}
-.wrap{position:relative;width:min(100%,520px,calc((100vh - 300px) * .75));width:min(100%,520px,calc((100svh - 300px) * .75));min-width:260px}
-.opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border-radius:999px;background:rgba(0,0,0,.18);font-size:15px;cursor:pointer}
-.opt input{width:22px;height:22px;margin:0;accent-color:var(--accent);cursor:pointer}
-.opt:focus-within{outline:3px solid var(--accent);outline-offset:2px}
-#settings{width:min(92vw,360px);padding:20px;border:2px solid rgba(246,236,223,.2);border-radius:18px;background:var(--bg2);color:var(--ink);box-shadow:0 20px 50px rgba(0,0,0,.5)}
-#settings::backdrop{background:rgba(20,12,24,.6)}
-#settings h2{margin:0 0 14px;font-size:24px;line-height:1.1;font-weight:900}
-#settings .btn{display:block;margin:16px auto 0}
-#rot[hidden],#next[hidden]{display:none}
-.opt+.opt{margin-top:10px}
-.range{flex-wrap:wrap;padding:8px 14px;border-radius:18px}
-.range span{flex:1}
-.range output{font-weight:900;font-variant-numeric:tabular-nums;color:var(--accent)}
-.range input{flex-basis:100%;width:100%;height:28px}
-.note{margin:8px 4px 0;font-size:13px;color:var(--dim)}
-#next{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:var(--dim)}
-#next div{display:flex;gap:3px;padding:4px;border-radius:10px;background:rgba(0,0,0,.22)}
-#next i{position:relative;width:calc(var(--cs,60px)*.5);height:calc(var(--cs,60px)*.5);border-radius:6px;background:rgba(232,217,168,.75)}
-#next i svg{position:absolute;inset:6%;width:88%;height:88%}
-#board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:10px;border-radius:14px;background:linear-gradient(160deg,var(--wood2),var(--wood));box-shadow:0 0 0 3px #3b2419,0 20px 40px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.12);aspect-ratio:1}
-.cell{position:relative;padding:0;border:0;border-radius:6px;background:var(--mat);background-image:repeating-linear-gradient(90deg,rgba(120,90,30,.10) 0 2px,transparent 2px 6px);aspect-ratio:1;cursor:pointer;transition:background-color .12s}
-.cell:nth-child(even){background-color:var(--mat2)}
-.cell.hi{background-color:var(--hi);box-shadow:inset 0 0 0 3px var(--accent)}
-.cell.bad{box-shadow:inset 0 0 0 3px rgba(120,40,50,.5)}
-.cell svg,.pc svg{position:absolute;inset:6%;width:88%;height:88%;filter:drop-shadow(0 2px 2px rgba(40,20,10,.3))}
-.cell.pop svg{animation:pop .4s forwards}
-.cell.land svg{animation:land .25s}
-@keyframes pop{to{transform:scale(1.5);opacity:0}}
-@keyframes land{from{transform:scale(.7)}}
-.tray{width:100%;display:flex;align-items:center;justify-content:center;gap:16px;height:calc(var(--cs,60px)*2 + 20px)}
-#pair{display:flex;gap:4px;padding:6px;border-radius:12px;background:rgba(0,0,0,.22);border:2px dashed rgba(255,155,176,.55);cursor:grab;touch-action:none;position:relative;z-index:5}
-#pair.v{flex-direction:column}
-#pair.drag{cursor:grabbing;background:rgba(0,0,0,.1);border-color:transparent}
-#pair.back{transition:transform .2s ease}
-#pair.hide,#next.hide{visibility:hidden}
-.pc{position:relative;width:var(--cs,60px);height:var(--cs,60px);border-radius:8px;background:rgba(232,217,168,.92)}
-.hint{font-size:14px;color:var(--dim);max-width:13em;text-align:left}
-.found{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;font-size:14px;color:var(--dim)}
-.found span{width:100%;text-align:center}
-.found i{display:inline-block;position:relative;width:28px;height:28px;border-radius:50%;background:rgba(232,217,168,.9)}
-.found i svg{position:absolute;inset:2px;width:24px;height:24px}
-.found i.lock{background:rgba(0,0,0,.25)}
-.found i.lock svg{filter:brightness(0);opacity:.35}
-.found i.new{box-shadow:0 0 0 3px var(--accent)}
-#over{position:absolute;inset:0;border-radius:14px;background:rgba(32,22,36,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:20px}
-#over[hidden]{display:none}
-#over h2{margin:0;font-size:clamp(26px,6vw,36px);line-height:1.1}
-#over p{margin:0;color:var(--dim)}
-#over .big{font-size:clamp(44px,12vw,64px);font-weight:900;color:var(--accent);line-height:1}
-.btn{margin-top:10px;min-height:48px;padding:0 26px;border-radius:999px;border:0;background:var(--accent);color:#2a1f2e;font-weight:900;font-size:18px;cursor:pointer}
-.toast{position:absolute;left:50%;top:-14px;transform:translate(-50%,-100%);background:var(--accent);color:#2a1f2e;font-weight:700;padding:4px 14px;border-radius:999px;font-size:14px;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}
-.toast.on{opacity:1}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media(max-width:520px){.hint{display:none}.moon{width:170px;height:170px;top:-70px;right:-50px}main{padding-top:10px;gap:10px}h1 small{font-size:13px}.stats span{font-size:12px}}
-@media(max-height:700px){h1 small{display:none}}
-/* landscape phones: controls on the left, board on the right */
-@media(orientation:landscape) and (max-height:560px){
-  main{max-width:900px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h b" "s b" "t b" "f b";align-content:center;align-items:center;justify-items:center;gap:6px 20px;padding:8px 16px;min-height:100vh;min-height:100svh}
-  header{grid-area:h}.stats{grid-area:s}.wrap{grid-area:b;width:calc(100vh - 20px);width:calc(100svh - 20px);min-width:0}.tray{grid-area:t}.found{grid-area:f}
-  h1{font-size:28px}h1 small{display:none}.stats b{font-size:18px}.stats div{padding:3px}.moon{width:150px;height:150px;top:-70px;right:-50px}.hint{display:none}
-}
-@media(prefers-reduced-motion:reduce){.petal{display:none}.cell.pop svg,.cell.land svg{animation:none}#pair.back{transition:none}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cat garden</title>
+  <meta name="description" content="A calm, endless cat-matching puzzle.">
+  <meta name="claude:search" content="A calm, endless cat-matching puzzle. Drag pairs of cats onto a 6 by 6 tatami board and line up three or more of the same cat in a row or column to clear them; new cat breeds appear as you match. Up to fifteen cat breeds (you choose how many), pairs can optionally be rotated, and an optional preview shows the next pair. There is no target, just see how long you can keep the board from filling up. A zen, match-three style drag-and-drop game set in a moonlit garden.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+  <script type="module" src="/src/main.js"></script>
 </head>
 <body>
-<div class="moon"></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
-<main>
-  <header>
-    <h1>Cat garden<small>Zen mode: no goal, just keep the garden open</small></h1>
-    <div class="tools">
-      <button class="ib" id="mute" aria-label="Mute sounds" title="Sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
-      <button class="ib" id="cog" aria-label="Settings" aria-haspopup="dialog" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
-      <button class="ib" id="restart" aria-label="Start a new garden" title="New garden"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+  <div class="moon"></div>
+  <!-- cat symbols are added here at start-up, then drawn with <use href="#name"> -->
+  <svg class="sprite" id="sprite" aria-hidden="true"></svg>
+
+  <main>
+    <header>
+      <h1>Cat garden<small>Zen mode: no goal, just keep the garden open</small></h1>
+      <div class="tools">
+        <button class="icon-button" id="mute-button" aria-label="Mute sounds" title="Sound">
+          <svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="mute-wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
+        </button>
+        <button class="icon-button" id="settings-button" aria-label="Settings" aria-haspopup="dialog" title="Settings">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button class="icon-button" id="restart-button" aria-label="Start a new garden" title="New garden">
+          <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="stats" aria-live="polite">
+      <div><b id="stat-placed">0</b><span>pairs placed</span></div>
+      <div><b id="stat-cleared">0</b><span>cats cleared</span></div>
+      <div><b id="stat-time">0:00</b><span>time</span></div>
+      <div class="best"><b id="stat-best">0</b><span>best pairs</span></div>
+    </section>
+
+    <div class="board-wrap">
+      <div class="toast" id="toast"></div>
+      <div class="board" id="board" role="grid" aria-label="Garden board, 6 by 6"></div>
+      <div class="game-over" id="game-over" hidden>
+        <h2>The garden is full</h2>
+        <p>You placed</p>
+        <div class="big" id="over-placed">0</div>
+        <p id="over-summary">pairs</p>
+        <button class="btn" id="play-again">Plant a new garden</button>
+      </div>
     </div>
-  </header>
-  <section class="stats" aria-live="polite">
-    <div><b id="sPairs">0</b><span>pairs placed</span></div>
-    <div><b id="sCleared">0</b><span>cats cleared</span></div>
-    <div><b id="sTime">0:00</b><span>time</span></div>
-    <div class="best"><b id="sBest">0</b><span>best pairs</span></div>
-  </section>
-  <div class="wrap">
-    <div class="toast" id="toast"></div>
-    <div id="board" role="grid" aria-label="Garden board, 6 by 6"></div>
-    <div id="over" hidden>
-      <h2>The garden is full</h2>
-      <p>You placed</p>
-      <div class="big" id="oPairs">0</div>
-      <p id="oMore">pairs</p>
-      <button class="btn" id="again">Plant a new garden</button>
+
+    <div class="tray">
+      <div class="pair" id="pair" aria-label="Next pair of cats. Drag onto the board, or tap an empty square."><div class="piece"></div><div class="piece"></div></div>
+      <button class="icon-button" id="rotate-button" hidden aria-label="Rotate pair (R)" title="Rotate (R)">
+        <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>
+      </button>
+      <div class="next-pair" id="next-pair" hidden><span>Next</span><div aria-hidden="true"><i></i><i></i></div></div>
+      <p class="hint" id="hint"></p>
     </div>
-  </div>
-  <div class="tray">
-    <div id="pair" aria-label="Next pair of cats. Drag onto the board, or tap an empty square."><div class="pc"></div><div class="pc"></div></div>
-    <button class="ib" id="rot" hidden aria-label="Rotate pair (R)" title="Rotate (R)"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button>
-    <div id="next" hidden><span>Next</span><div aria-hidden="true"><i></i><i></i></div></div>
-    <p class="hint" id="hint">Drag the pair onto the mat, or tap where its first cat should go. Line up 3 of a kind to clear them.</p>
-  </div>
-  <div class="found" id="found"></div>
-  <dialog id="settings" aria-labelledby="setTitle">
-    <h2 id="setTitle">Settings</h2>
-    <label class="opt"><input type="checkbox" id="rotOn"> Allow pair rotation</label>
-    <label class="opt"><input type="checkbox" id="nextOn"> Show the next pair</label>
-    <label class="opt range"><span>Cat types</span><output id="maxOut" for="maxCats">10</output><input type="range" id="maxCats" min="5" max="15" step="1" value="10"></label>
-    <p class="note" id="maxNote" hidden>The new number of cat types applies to your next garden.</p>
-    <button class="btn" id="setDone">Done</button>
-  </dialog>
-  <p class="sr" id="live" aria-live="assertive"></p>
-</main>
 
-<script>
-{
-const N = 6;
-const CATS = [
-  {name:'Ginger',  fur:'#f0954a', ear:'#f7b8a0', eye:'#7cc46a', extra:'<path d="M50 30v12M40 32l3 10M60 32l-3 10" stroke="#c4672a" stroke-width="4" stroke-linecap="round"/><path d="M14 60h10M14 68h10M76 60h10M76 68h10" stroke="#c4672a" stroke-width="3" stroke-linecap="round"/>'},
-  {name:'Midnight',fur:'#2b2631', ear:'#d98aa0', eye:'#f2c94c', extra:''},
-  {name:'Smoke',   fur:'#8e9bb0', ear:'#e9b3bf', eye:'#f0a640', extra:'<ellipse cx="50" cy="72" rx="20" ry="14" fill="#f4f1ec"/>'},
-  {name:'Calico',  fur:'#fbf6ee', ear:'#f2a7b5', eye:'#5fae5a', extra:'<g clip-path="url(#hc)"><circle cx="26" cy="40" r="20" fill="#e98a3c"/><circle cx="76" cy="44" r="16" fill="#2f2a2f"/><circle cx="68" cy="86" r="10" fill="#e98a3c"/></g>'},
-  {name:'Siamese', fur:'#efe1c6', ear:'#5a3d2e', eye:'#5aa8e8', extra:'<ellipse cx="50" cy="68" rx="17" ry="13" fill="#6b4a37"/><ellipse cx="36" cy="55" rx="9" ry="8" fill="#6b4a37" opacity=".5"/><ellipse cx="64" cy="55" rx="9" ry="8" fill="#6b4a37" opacity=".5"/>'},
-  {name:'Tuxedo',  fur:'#24222a', ear:'#d98aa0', eye:'#9fd36a', wh:'#cfc6d6', extra:'<path d="M50 38 L41 64 Q50 92 59 64 Z" fill="#f7f4ee"/><ellipse cx="50" cy="76" rx="19" ry="12" fill="#f7f4ee"/>'},
-  {name:'Snowball',fur:'#ffffff', ear:'#f6b6c4', eye:'#5aa8e8', eye2:'#f0c040', extra:'<ellipse cx="50" cy="30" rx="10" ry="4" fill="#eef0f6"/>'},
-  {name:'Bengal',  fur:'#d9a24e', ear:'#f0b9a0', eye:'#6cc07a', extra:'<ellipse cx="50" cy="73" rx="15" ry="11" fill="#f3dcae"/><g fill="#6b4220"><circle cx="30" cy="42" r="4"/><circle cx="70" cy="42" r="4"/><circle cx="23" cy="62" r="3.5"/><circle cx="77" cy="62" r="3.5"/><circle cx="50" cy="38" r="3"/><circle cx="40" cy="31" r="2.5"/><circle cx="60" cy="31" r="2.5"/><circle cx="30" cy="80" r="3"/><circle cx="70" cy="80" r="3"/></g>'},
-  {name:'Tortie',  fur:'#3b2a24', ear:'#d98aa0', eye:'#e8b33a', wh:'#e6d6c8', extra:'<g clip-path="url(#hc)"><circle cx="28" cy="32" r="13" fill="#d9772f"/><circle cx="72" cy="64" r="14" fill="#c9652a"/><circle cx="38" cy="84" r="10" fill="#e08a3d"/><circle cx="64" cy="26" r="8" fill="#b55a26"/><circle cx="20" cy="66" r="6" fill="#e5a05a"/></g>'},
-  {name:'Sphynx',  fur:'#eab8a6', ear:'#d4807c', eye:'#7fd0b0', extra:'<path d="M37 33 Q50 28 63 33 M39 40 Q50 36 61 40 M42 46 Q50 44 58 46" stroke="#c48a78" stroke-width="2" fill="none" stroke-linecap="round"/>'},
-  {name:'Tabby',   fur:'#aeaba4', ear:'#e9b3bf', eye:'#a6cf4a', extra:'<path d="M38 42 L43 30 L50 40 L57 30 L62 42" stroke="#3d3a3a" stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M15 54h11M16 62h10M74 54h11M74 62h10" stroke="#3d3a3a" stroke-width="3.5" stroke-linecap="round"/>'},
-  {name:'Blue',    fur:'#5f7896', ear:'#d9a0b4', eye:'#8fdc7a', wh:'#cfd6e6', extra:'<ellipse cx="50" cy="40" rx="14" ry="7" fill="#7790ad" opacity=".7"/>'},
-  {name:'Lilac',   fur:'#bea7cd', ear:'#f0b6cc', eye:'#f0a640', extra:'<ellipse cx="50" cy="72" rx="16" ry="12" fill="#efe6f4"/>'},
-  {name:'Cocoa',   fur:'#5e3a28', ear:'#d98aa0', eye:'#f2c94c', wh:'#d8c4b6', extra:'<ellipse cx="50" cy="71" rx="17" ry="12" fill="#8a5a40"/>'},
-  {name:'Coon',    fur:'#a0693c', ear:'#f0dcc0', eye:'#e8b33a', extra:'<path d="M20 8l-3-6M80 8l3-6" stroke="#3a2418" stroke-width="3" stroke-linecap="round"/><path d="M16 50 Q12 70 22 82 L30 70 Z M84 50 Q88 70 78 82 L70 70 Z" fill="#f0dcc0"/><path d="M42 34l3 8M58 34l-3 8" stroke="#5a3620" stroke-width="3" stroke-linecap="round"/>'}
-];
-const HEAD = 'M16 46 L20 8 L44 26 Q50 25 56 26 L80 8 L84 46 Q90 90 50 90 Q10 90 16 46 Z';
-document.getElementById('defs').innerHTML =
-  `<clipPath id="hc"><path d="${HEAD}"/></clipPath>` +
-  CATS.map((c,i)=>`<symbol id="cat${i}" viewBox="0 0 100 100">
-    <path d="${HEAD}" fill="${c.fur}" stroke="rgba(40,20,20,.55)" stroke-width="2.5" stroke-linejoin="round"/>
-    <path d="M23 15 L25 36 L38 27 Z M77 15 L75 36 L62 27 Z" fill="${c.ear}"/>
-    ${c.extra}
-    <ellipse cx="36" cy="55" rx="7" ry="8" fill="${c.eye}"/><ellipse cx="64" cy="55" rx="7" ry="8" fill="${c.eye2||c.eye}"/>
-    <ellipse cx="36" cy="55" rx="2.4" ry="6.5" fill="#1a1418"/><ellipse cx="64" cy="55" rx="2.4" ry="6.5" fill="#1a1418"/>
-    <circle cx="38" cy="52" r="1.6" fill="#fff"/><circle cx="66" cy="52" r="1.6" fill="#fff"/>
-    <path d="M46 66 L54 66 L50 71 Z" fill="#e57a8c"/>
-    <path d="M50 71 Q46 77 41 75 M50 71 Q54 77 59 75" fill="none" stroke="#3a2a2a" stroke-width="2" stroke-linecap="round"/>
-    <path d="M30 68 L8 64 M30 72 L9 75 M70 68 L92 64 M70 72 L91 75" stroke="${c.wh||(i===1?'#cfc6d6':'#5a4a48')}" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>
-  </symbol>`).join('');
-const catSvg = t => `<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#cat${t}"/></svg>`;
+    <div class="cats-met" id="cats-met"></div>
 
-const $ = id => document.getElementById(id);
-const boardEl = $('board'), pairEl = $('pair'), wrapEl = document.querySelector('.wrap');
-const rand = n => Math.floor(Math.random()*n);
-let S, best = 0, muted = false, ac = null, rotOn = false, nextOn = false, maxCats = 10;
+    <dialog class="settings" id="settings" aria-labelledby="settings-title">
+      <h2 id="settings-title">Settings</h2>
+      <label class="option"><input type="checkbox" id="setting-rotate"> Allow pair rotation</label>
+      <label class="option"><input type="checkbox" id="setting-next"> Show the next pair</label>
+      <label class="option range"><span>Cat types</span><output id="cat-types-value" for="setting-cat-types">10</output><input type="range" id="setting-cat-types" min="5" max="15" step="1" value="10"></label>
+      <p class="note" id="cat-types-note" hidden>The new number of cat types applies to your next garden.</p>
+      <button class="btn" id="settings-done">Done</button>
+    </dialog>
 
-try { best = +localStorage.getItem('catgarden.best') || 0; muted = localStorage.getItem('catgarden.muted') === '1'; rotOn = localStorage.getItem('catgarden.rotate') === '1'; nextOn = localStorage.getItem('catgarden.next') === '1'; maxCats = Math.min(15, Math.max(5, +localStorage.getItem('catgarden.max') || 10)); } catch(e) {}
-
-/* rotation: clockwise quarter turns, side-by-side [a,b] -> stacked [a,b] -> side-by-side [b,a] -> stacked [b,a] */
-function rotate(){
-  if (!rotOn || S.over) return;
-  if (S.v) S.pair = [S.pair[1], S.pair[0]];
-  S.v = !S.v;
-  renderPair();
-  sound('turn');
-  if (document.activeElement?.classList.contains('cell')) showHi(Math.floor(focusI/N), focusI%N);
-}
-function setRot(on){
-  rotOn = on;
-  $('rotOn').checked = on;
-  $('rot').hidden = !on;
-  $('hint').textContent = on
-    ? 'Drag the pair onto the mat, or tap where its first cat should go. Tap the pair or press R to rotate it.'
-    : 'Drag the pair onto the mat, or tap where its first cat should go. Line up 3 of a kind to clear them.';
-  try{ localStorage.setItem('catgarden.rotate', on?'1':'0'); }catch(e){}
-}
-function setNext(on){
-  nextOn = on;
-  $('nextOn').checked = on;
-  $('next').hidden = !on;
-  try{ localStorage.setItem('catgarden.next', on?'1':'0'); }catch(e){}
-}
-/* the number of cat types is fixed per garden; a change applies at once only if no pair has been placed yet */
-function setMax(n, apply){
-  maxCats = n;
-  $('maxCats').value = n;
-  $('maxOut').textContent = n;
-  try{ localStorage.setItem('catgarden.max', n); }catch(e){}
-  if (!apply) return;
-  if (!S.started) restart();
-  $('maxNote').hidden = S.max === maxCats;
-}
-$('nextOn').addEventListener('change', e=>{ audio(); setNext(e.target.checked); });
-$('maxCats').addEventListener('input', e=> setMax(+e.target.value, true));
-$('rotOn').addEventListener('change', e=>{ audio(); setRot(e.target.checked); });
-$('rot').addEventListener('click', ()=>{ audio(); rotate(); });
-addEventListener('keydown', e=>{ if ((e.key==='r'||e.key==='R') && !e.metaKey && !e.ctrlKey && !e.altKey) rotate(); });
-
-function fresh(){
-  return {g:Array(N*N).fill(-1), B:0, need:false, pair:[0,0], next:null, max:maxCats, v:false, placed:0, cleared:0, t:0, started:false, over:false};
-}
-const at = (r,c) => S.g[r*N+c];
-const empty = (r,c) => r>=0 && c>=0 && r<N && c<N && at(r,c) < 0;
-function hSpace(){ for(let r=0;r<N;r++) for(let c=0;c<N-1;c++) if(empty(r,c)&&empty(r,c+1)) return true; return false; }
-function vSpace(){ for(let c=0;c<N;c++) for(let r=0;r<N-1;r++) if(empty(r,c)&&empty(r+1,c)) return true; return false; }
-function cellsFor(r,c){ return S.v ? [[r,c],[r+1,c]] : [[r,c],[r,c+1]]; }
-function fits(r,c){ return cellsFor(r,c).every(([a,b])=>empty(a,b)); }
-
-function genPair(){
-  let a, b;
-  do { a = rand(S.B+1); b = rand(S.B+1); } while (S.need && a !== S.B && b !== S.B);
-  S.need = false;
-  return [a,b];
-}
-/* a newly unlocked cat jumps the queue: it comes in the very next pair, and the previewed pair follows it */
-function newPair(){
-  if (S.need){ S.pair = genPair(); S.next = S.next || genPair(); }
-  else { S.pair = S.next || genPair(); S.next = genPair(); }
-  const h = hSpace(), v = vSpace();
-  S.v = !h ? true : !v ? false : Math.random() < .5;
-}
-
-function findMatches(){
-  const hit = new Set();
-  const scan = (get, idx) => {
-    for (let i=0;i<N;i++){
-      let run = 1;
-      for (let j=1;j<=N;j++){
-        const cur = j<N ? get(i,j) : -2, prev = get(i,j-1);
-        if (j<N && cur >= 0 && cur === prev) run++;
-        else { if (prev >= 0 && run >= 3) for (let k=j-run;k<j;k++) hit.add(idx(i,k)); run = 1; }
-      }
-    }
-  };
-  scan((r,c)=>at(r,c), (r,c)=>r*N+c);
-  scan((c,r)=>at(r,c), (c,r)=>r*N+c);
-  return [...hit];
-}
-
-function place(r,c){
-  if (S.over || !fits(r,c)) return false;
-  const cells = cellsFor(r,c);
-  cells.forEach(([a,b],i)=> S.g[a*N+b] = S.pair[i]);
-  S.placed++; S.started = true;
-  const hit = findMatches();
-  let popped = [], unlocked = false;
-  if (hit.length){
-    if (S.B < S.max-1 && hit.some(i=>S.g[i]===S.B)) { S.B++; S.need = true; unlocked = true; }
-    popped = hit.map(i=>[i,S.g[i]]);
-    hit.forEach(i=> S.g[i] = -1);
-    S.cleared += hit.length;
-    sound(unlocked ? 'unlock' : 'clear');
-    if (unlocked) toast(`A new cat wandered in: ${CATS[S.B].name}`);
-    say(`Cleared ${hit.length} cats.`);
-  } else if (!hSpace() && !vSpace()){
-    S.over = true;
-    if (S.placed > best){ best = S.placed; try{ localStorage.setItem('catgarden.best', best); }catch(e){} }
-    render(cells.map(([a,b])=>a*N+b));
-    sound('over');
-    return true;
-  } else sound('place');
-  newPair();
-  render(cells.map(([a,b])=>a*N+b), popped);
-  return true;
-}
-
-const fmt = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
-function render(landed=[], popped=[]){
-  const pop = new Map(popped);
-  boardEl.innerHTML = S.g.map((t,i)=>{
-    const r = Math.floor(i/N), c = i%N, p = pop.has(i);
-    const show = p ? pop.get(i) : t;
-    const label = show >= 0 ? `${CATS[show].name} cat` : 'empty';
-    return `<button class="cell${p?' pop':''}${landed.includes(i)&&!p?' land':''}" data-i="${i}" role="gridcell" aria-label="Row ${r+1}, column ${c+1}, ${label}" tabindex="-1">${show>=0?catSvg(show):''}</button>`;
-  }).join('');
-  const first = boardEl.children[focusI] || boardEl.children[0];
-  first.tabIndex = 0;
-  if (popped.length) setTimeout(()=>{ popped.forEach(([i])=>{ const el = boardEl.children[i]; if (el && S.g[i] < 0){ el.classList.remove('pop'); el.innerHTML=''; el.setAttribute('aria-label', el.getAttribute('aria-label').replace(/, [^,]+$/, ', empty')); } }); }, 400);
-  renderPair();
-  $('sPairs').textContent = S.placed;
-  $('sCleared').textContent = S.cleared;
-  $('sTime').textContent = fmt(S.t);
-  $('sBest').textContent = Math.max(best, S.placed);
-  $('found').innerHTML = `<span>Cats met ${S.B+1} of ${S.max}</span>` + CATS.slice(0, S.max).map((c,i)=>`<i class="${i>S.B?'lock':''}${i===S.B&&S.B>0?' new':''}" title="${i>S.B?'Not yet met':c.name}">${catSvg(i)}</i>`).join('');
-  $('over').hidden = !S.over;
-  if (S.over){
-    $('oPairs').textContent = S.placed;
-    $('oMore').textContent = `pairs in ${fmt(S.t)}, clearing ${S.cleared} cats` + (S.placed >= best && S.placed > 0 ? '. A new best!' : `. Best: ${best}`);
-    say(`The garden is full. You placed ${S.placed} pairs.`);
-    setTimeout(()=>$('again').focus(), 50);
-  }
-}
-
-function renderPair(){
-  pairEl.classList.toggle('v', S.v);
-  pairEl.classList.toggle('hide', S.over);
-  [...pairEl.children].forEach((el,i)=> el.innerHTML = catSvg(S.pair[i]));
-  const nx = $('next');
-  nx.classList.toggle('hide', S.over);
-  [...nx.querySelectorAll('i')].forEach((el,i)=> el.innerHTML = catSvg(S.next[i]));
-  nx.setAttribute('aria-label', `After this: ${CATS[S.next[0]].name} and ${CATS[S.next[1]].name}`);
-  pairEl.setAttribute('aria-label', `Next pair: ${CATS[S.pair[0]].name} and ${CATS[S.pair[1]].name}, ${S.v?'stacked':'side by side'}. Drag onto the board, or choose an empty square.`);
-}
-function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(()=>t.classList.remove('on'), 2200); }
-function say(msg){ $('live').textContent = msg; }
-
-/* highlighting */
-function clearHi(){ boardEl.querySelectorAll('.hi,.bad').forEach(e=>e.classList.remove('hi','bad')); }
-function showHi(r,c){
-  clearHi();
-  if (r==null || S.over) return;
-  const ok = fits(r,c);
-  cellsFor(r,c).forEach(([a,b])=>{ if (a<N && b<N) boardEl.children[a*N+b]?.classList.add(ok?'hi':'bad'); });
-}
-
-/* sizing */
-const sizer = new ResizeObserver(()=>{
-  const cs = (boardEl.clientWidth - 20 - 4*(N-1)) / N;
-  document.documentElement.style.setProperty('--cs', cs+'px');
-});
-sizer.observe(boardEl);
-
-/* drag */
-let drag = null;
-function cellAt(x,y){
-  const br = boardEl.getBoundingClientRect(), pad = 10, pitch = (br.width - 2*pad + 4)/N;
-  const c = Math.floor((x - br.left - pad)/pitch), r = Math.floor((y - br.top - pad)/pitch);
-  return (r<0||c<0||r>=N||c>=N) ? null : [r,c];
-}
-pairEl.addEventListener('pointerdown', e=>{
-  if (S.over) return;
-  audio();
-  e.preventDefault();
-  const f = pairEl.children[0].getBoundingClientRect();
-  /* on touch, lift the pair above the finger so it stays visible while dragging */
-  const lift = e.pointerType === 'mouse' ? 0 : f.height * 0.9 + 10;
-  drag = {x:e.clientX, y:e.clientY, ox:e.clientX-(f.left+f.width/2), oy:e.clientY-(f.top+f.height/2), tgt:null, lift, moved:false, t0:performance.now()};
-  try { pairEl.setPointerCapture(e.pointerId); } catch(err) {}
-  pairEl.classList.remove('back');
-});
-pairEl.addEventListener('pointermove', e=>{
-  if (!drag) return;
-  const dx = e.clientX-drag.x, dy = e.clientY-drag.y;
-  if (!drag.moved && Math.hypot(dx,dy) < 8) return;
-  if (!drag.moved){ drag.moved = true; pairEl.classList.add('drag'); }
-  pairEl.style.transform = `translate(${dx}px,${dy-drag.lift}px)`;
-  drag.tgt = cellAt(e.clientX-drag.ox, e.clientY-drag.oy-drag.lift);
-  drag.tgt ? showHi(...drag.tgt) : clearHi();
-});
-function endDrag(e){
-  if (!drag) return;
-  const t = drag.tgt, tap = !drag.moved && performance.now()-drag.t0 < 500;
-  drag = null;
-  pairEl.classList.remove('drag');
-  clearHi();
-  if (tap){ if (e.type === 'pointerup') rotate(); return; }
-  if (t && fits(...t)){ pairEl.style.transform = ''; focusI = t[0]*N+t[1]; place(...t); }
-  else { if (t) sound('nope'); pairEl.classList.add('back'); pairEl.style.transform = ''; }
-}
-pairEl.addEventListener('pointerup', endDrag);
-pairEl.addEventListener('pointercancel', endDrag);
-
-/* tap / keyboard on board */
-let focusI = 0;
-boardEl.addEventListener('click', e=>{
-  const b = e.target.closest('.cell'); if (!b) return;
-  audio();
-  const i = +b.dataset.i; focusI = i;
-  if (!place(Math.floor(i/N), i%N)) { if (!S.over) sound('nope'); }
-  else boardEl.children[focusI]?.focus();
-});
-boardEl.addEventListener('pointerover', e=>{
-  if (drag || e.pointerType !== 'mouse') return;
-  const b = e.target.closest('.cell'); if (!b) return;
-  const i = +b.dataset.i; showHi(Math.floor(i/N), i%N);
-});
-boardEl.addEventListener('pointerleave', ()=>{ if (!drag) clearHi(); });
-boardEl.addEventListener('focusin', e=>{
-  const b = e.target.closest('.cell'); if (!b) return;
-  [...boardEl.children].forEach(el=>el.tabIndex=-1); b.tabIndex = 0;
-  focusI = +b.dataset.i; showHi(Math.floor(focusI/N), focusI%N);
-});
-boardEl.addEventListener('focusout', ()=>clearHi());
-boardEl.addEventListener('keydown', e=>{
-  const d = {ArrowLeft:-1, ArrowRight:1, ArrowUp:-N, ArrowDown:N}[e.key];
-  if (d == null) return;
-  e.preventDefault();
-  const r = Math.floor(focusI/N), c = focusI%N;
-  if ((d===-1&&c===0)||(d===1&&c===N-1)||(d===-N&&r===0)||(d===N&&r===N-1)) return;
-  boardEl.children[focusI+d].focus();
-});
-
-/* timer: counts only while the page is visible and a game is underway */
-let last = performance.now();
-setInterval(()=>{
-  const now = performance.now(), dt = (now-last)/1000; last = now;
-  if (S.started && !S.over && !document.hidden){ S.t += Math.min(dt, 2); $('sTime').textContent = fmt(S.t); }
-}, 250);
-
-/* sound: soft synthesized chimes */
-function audio(){ if (!ac){ try{ ac = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if (ac && ac.state==='suspended') ac.resume().catch(()=>{}); }
-function tone(f, at, dur, vol=.12, type='sine'){
-  const o = ac.createOscillator(), g = ac.createGain();
-  o.type = type; o.frequency.value = f;
-  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at+.01); g.gain.exponentialRampToValueAtTime(.0001, at+dur);
-  o.connect(g).connect(ac.destination); o.start(at); o.stop(at+dur+.05);
-}
-function sound(k){
-  if (muted || !ac) return;
-  const t = ac.currentTime, P = [523.25,587.33,659.25,783.99,880,1046.5];
-  if (k==='place') tone(392, t, .25, .08, 'triangle');
-  if (k==='nope') tone(180, t, .15, .06, 'triangle');
-  if (k==='turn') tone(660, t, .12, .05, 'triangle');
-  if (k==='clear') [0,2,4].forEach((n,i)=>tone(P[n], t+i*.07, .6));
-  if (k==='unlock') [0,2,3,4,5].forEach((n,i)=>tone(P[n], t+i*.08, .9, .1));
-  if (k==='over') [4,2,0].forEach((n,i)=>tone(P[n]/2, t+i*.22, 1.2, .1));
-}
-function setMute(m){ muted = m; $('wave').style.display = m ? 'none' : ''; $('mute').setAttribute('aria-label', m ? 'Unmute sounds' : 'Mute sounds'); try{ localStorage.setItem('catgarden.muted', m?'1':'0'); }catch(e){} }
-$('mute').addEventListener('click', ()=>{ audio(); setMute(!muted); });
-
-function restart(){ S = fresh(); newPair(); focusI = 0; render(); }
-$('restart').addEventListener('click', ()=>{ audio(); restart(); });
-const setEl = $('settings');
-$('cog').addEventListener('click', ()=>{ audio(); $('maxNote').hidden = S.max === maxCats; setEl.showModal(); });
-$('setDone').addEventListener('click', ()=> setEl.close());
-setEl.addEventListener('click', e=>{ if (e.target !== setEl) return; const r = setEl.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) setEl.close(); });
-$('again').addEventListener('click', ()=>{ audio(); restart(); });
-
-/* drifting petals */
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  for (let i=0;i<7;i++){ const p = document.createElement('i'); p.className='petal'; p.style.left = (10+Math.random()*95)+'vw'; p.style.animationDuration = (14+Math.random()*12)+'s'; p.style.animationDelay = (-Math.random()*20)+'s'; document.body.appendChild(p); }
-}
-
-/* boot (keeps the game across page reloads in the artifact viewer) */
-function start(d){
-  if (d && Array.isArray(d.g) && d.g.length === N*N){ S = Object.assign(fresh(), d); if (!S.next) S.next = genPair(); S.max = Math.max(S.max, S.B+1); }
-  else { S = fresh(); newPair(); }
-  setMute(muted);
-  setRot(rotOn);
-  setNext(nextOn);
-  setMax(maxCats, false);
-  render();
-}
-window.claude?.hot?.snapshot?.(()=>S);
-window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
-}
-</script>
+    <p class="sr-only" id="announcer" aria-live="assertive"></p>
+  </main>
 </body>
 </html>

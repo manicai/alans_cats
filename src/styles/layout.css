@@ -1,0 +1,92 @@
+main {
+  position: relative;
+  z-index: 1;
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 14px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(30px, 7vw, 44px);
+  line-height: 1.05;
+  font-weight: 900;
+  letter-spacing: -.01em;
+}
+
+h1 small {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--dim);
+  letter-spacing: 0;
+}
+
+.tools { display: flex; gap: 8px; }
+
+.stats {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  text-align: center;
+}
+
+.stats div { padding: 6px 4px; border-radius: 12px; background: var(--panel); }
+
+.stats b {
+  display: block;
+  font-size: clamp(20px, 5vw, 28px);
+  line-height: 1.1;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats span { font-size: 13px; color: var(--dim); }
+.stats .best b { color: var(--accent); }
+
+/* the board is square: as wide as fits, but short enough to leave room for the rest */
+.board-wrap {
+  position: relative;
+  width: min(100%, 520px, calc((100vh - 300px) * .75));
+  width: min(100%, 520px, calc((100svh - 300px) * .75));
+  min-width: 260px;
+}
+
+.cats-met {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--dim);
+}
+
+.cats-met span { width: 100%; text-align: center; }
+
+.cats-met i {
+  position: relative;
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(232, 217, 168, .9);
+}
+
+.cats-met i svg { position: absolute; inset: 2px; width: 24px; height: 24px; }
+.cats-met i.locked { background: rgba(0, 0, 0, .25); }
+.cats-met i.locked svg { filter: brightness(0); opacity: .35; }
+.cats-met i.newest { box-shadow: 0 0 0 3px var(--accent); }

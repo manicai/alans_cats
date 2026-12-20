@@ -1,0 +1,98 @@
+.board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  padding: 10px;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  background: linear-gradient(160deg, var(--wood2), var(--wood));
+  box-shadow:
+    0 0 0 3px #3b2419,
+    0 20px 40px rgba(0, 0, 0, .45),
+    inset 0 2px 0 rgba(255, 255, 255, .12);
+}
+
+.cell {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--mat);
+  background-image: repeating-linear-gradient(90deg, rgba(120, 90, 30, .10) 0 2px, transparent 2px 6px);
+  cursor: pointer;
+  transition: background-color .12s;
+}
+
+.cell:nth-child(even) { background-color: var(--mat2); }
+.cell.fits { background-color: var(--hi); box-shadow: inset 0 0 0 3px var(--accent); }
+.cell.blocked { box-shadow: inset 0 0 0 3px rgba(120, 40, 50, .5); }
+
+.cell svg,
+.piece svg {
+  position: absolute;
+  inset: 6%;
+  width: 88%;
+  height: 88%;
+  filter: drop-shadow(0 2px 2px rgba(40, 20, 10, .3));
+}
+
+.cell.popping svg { animation: pop .4s forwards; }
+.cell.landing svg { animation: land .25s; }
+
+@keyframes pop {
+  to { transform: scale(1.5); opacity: 0; }
+}
+
+@keyframes land {
+  from { transform: scale(.7); }
+}
+
+.game-over {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  border-radius: 14px;
+  background: rgba(32, 22, 36, .86);
+  text-align: center;
+}
+
+.game-over[hidden] { display: none; }
+.game-over h2 { margin: 0; font-size: clamp(26px, 6vw, 36px); line-height: 1.1; }
+.game-over p { margin: 0; color: var(--dim); }
+
+.game-over .big {
+  font-size: clamp(44px, 12vw, 64px);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.toast {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translate(-50%, -100%);
+  opacity: 0;
+  transition: opacity .3s;
+  pointer-events: none;
+}
+
+.toast.on { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cell.popping svg,
+  .cell.landing svg { animation: none; }
+}
